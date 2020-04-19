@@ -1,5 +1,5 @@
 ```cpp
-void CreateNutCmd::GetCurrentObject(CATISpecObject_var &spSpecObjPart)
+void GetCurrentObject(CATISpecObject_var &spSpecObjPart)
 {
 	CATFrmEditor *pFrmEditor = CATFrmEditor::GetCurrentEditor();
 	if (pFrmEditor == NULL)
@@ -140,5 +140,79 @@ CATBoolean GetViewComponents(CATIDftView*ipiMainDftView,CATISpecObject_var ispRe
 	}
 
 	return TRUE;
+}
+```
+
+```cpp
+CATPathElement* WSHCmdUtil::ExtractPathElement( CATBaseUnknown* ipObject )
+{
+
+	HRESULT rc = S_OK;
+	CATPathElement* pPathElement = NULL;
+	do {
+		if( !ipObject ) {
+			break;
+		}
+		CATIBuildPath* pBuildPath = NULL;
+		{
+			rc = ipObject->QueryInterface(
+				IID_CATIBuildPath,
+				(void**)&pBuildPath);
+			if(FAILED(rc)){
+				break;
+			}
+		}
+
+		CATPathElement activePath = CATFrmEditor::GetCurrentEditor()->GetUIActiveObject();
+		rc = pBuildPath->ExtractPathElement(&activePath,&pPathElement);
+		{
+			if(!!pBuildPath){
+				pBuildPath->Release();
+				pBuildPath = NULL;
+			}
+			if(FAILED(rc) || !pPathElement){
+				break;
+			}
+		}
+
+	} while(0);
+
+	if(FAILED(rc)){
+		pPathElement = NULL;
+	}
+
+	return pPathElement;
+}
+```
+
+```cpp
+void YFJCKBEJoinGeneraClass::GetMinDistance(CATISpecObject_var spiSpec1,
+					    CATISpecObject_var spiSpec2,
+					    CATMathPoint &ioMathPoint1,
+					    CATMathPoint &ioMathPoint2,
+					    double &minDistance,
+					    CATBoolean &oissucess)
+{
+	CATTry 
+	{
+		CATIMeasurableInContext_var spMeasurableInContext1 = spiSpec1;
+		CATIMeasurableInContext_var spMeasurableInContext2 = spiSpec2;
+		CATIMeasurable_var spMeasurable2 = spiSpec2;
+		if (spMeasurableInContext1 == NULL_var) return ;
+		if (spMeasurableInContext2 == NULL_var) return ;
+		if (spMeasurable2 == NULL_var) return ;
+
+		CATMathAxis ioAxis;
+		double oMinDis = 9999.0;
+		spMeasurableInContext2->GetAxisSystemFromMeasurable(ioAxis);
+		spMeasurableInContext1->MinimumDistance(spMeasurable2,ioAxis,oMinDis,ioMathPoint1,ioMathPoint2);
+		minDistance = oMinDis;
+		oissucess=TRUE;
+	}
+	CATCatch(CATError , pError)
+	{
+		return ;
+	}
+	CATEndTry
 }
 ```
